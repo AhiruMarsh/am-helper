@@ -1,0 +1,80 @@
+name: E2E
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - develop
+      - main
+  pull_request:
+    branches:
+      - develop
+      - main
+    paths:
+      - "**.sh"
+      - ".github/workflows/e2e.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  queue: max
+
+env:
+  DEVCONTAINER_IMAGE_NAME: ghcr.io/${{ github.repository }}/devcontainer
+  # Expected output of the 2nd am-helper.sh run (no updates).
+  E2E_AM_HELPER_EXPECT_MSG: "am-helper: No Updates."
+
+jobs:
+  e2e:
+    name: "E2E (Deploy + am-helper.sh)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Convert image name (lowercase)
+        run: echo "DEVCONTAINER_IMAGE_NAME=${DEVCONTAINER_IMAGE_NAME,,}" >> $GITHUB_ENV
+
+      - name: Set image tag
+        id: set_image_tag
+        env:
+          TARGET_BRANCH: ${{ github.base_ref || github.ref_name }}
+        run: echo "devcontainer_image_tag=$(echo "${TARGET_BRANCH}" | sed 's/[^a-zA-Z0-9._-]/-/g')" >> $GITHUB_OUTPUT
+
+      - name: Create host_vars for localhost
+        run: cp -p ansible/host_vars/.ci ansible/host_vars/localhost
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run am-helper.sh in devcontainer
+        uses: devcontainers/ci@v0.3
+        env:
+          # PR: PR branch, push: pushed branch
+          AM_HELPER_TARGET: ${{ github.head_ref || github.ref_name }}
+        with:
+          imageName: ${{ env.DEVCONTAINER_IMAGE_NAME }}
+          cacheFrom: ${{ env.DEVCONTAINER_IMAGE_NAME }}
+          imageTag: ${{ steps.set_image_tag.outputs.devcontainer_image_tag }}
+          push: ${{ github.event_name == 'pull_request' && 'never' || 'always' }}
+          env: |
+            AM_HELPER_TARGET
+            E2E_AM_HELPER_EXPECT_MSG
+          runCmd: |
+            set -euo pipefail
+            # Run a copy so that `git reset --hard` in am-helper.sh does not rewrite the running script.
+            cp am-helper.sh /tmp/am-helper.sh
+
+            # 1st: sync to the target branch and apply the playbook (deploy)
+            bash /tmp/am-helper.sh --target "${AM_HELPER_TARGET}" --force
+
+            # 2nd: no updates expected
+            bash /tmp/am-helper.sh --target "${AM_HELPER_TARGET}" | tee /tmp/am-helper-2nd.txt
+            grep -qxF "${E2E_AM_HELPER_EXPECT_MSG}" /tmp/am-helper-2nd.txt
