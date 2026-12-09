@@ -96,8 +96,8 @@ GitHub Actions による自動化が設定されています。
 | `pull_request` → develop / main | `Ansible CI (Check)` / `check-syntax` | `ansible-playbook --syntax-check` による構文チェック |
 | `pull_request` → develop / main | `Ansible CI (Check)` / `check-plan` | ベースブランチ適用後に PR ブランチを `--diff` 実行し、変更内容をプランとして出力 |
 | `pull_request` → develop / main (`**.sh` 変更時) | `Bash CI` / `shellcheck` | ShellCheck による静的解析 |
-| `pull_request` → develop / main (`**.sh` 変更時) | `Bash CI` / `am-helper` | devcontainer 内で `am-helper.sh` を実行し、動作確認 |
-| `push` → develop / main | `Ansible CI (Test)` / `deploy` | devcontainer 内で Playbook を実行し、イメージを GHCR へプッシュ |
+| `push` → develop / main | `E2E` / `e2e` | devcontainer 内で `am-helper.sh --force` により Playbook を適用し、2回目の実行が No Updates になることを確認。イメージを GHCR へプッシュ |
+| `pull_request` → develop / main (`**.sh` 変更時) | `E2E` / `e2e` | 同上 (イメージのプッシュなし) |
 
 各チェックの実行結果は共通ワークフロー `_ansible-run-output.yml` を経由して PR コメントに投稿されます。
 
