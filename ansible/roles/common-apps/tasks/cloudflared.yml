@@ -26,7 +26,7 @@
 - name: Cloudflared - Add the repository to Apt sources
   ansible.builtin.copy:
     # noqa yaml[line-length]
-    content: "deb [signed-by={{ cloudflared_gpg_key.dest }}] https://pkg.cloudflare.com/cloudflared {{ ansible_facts['distribution_release'] }} main"
+    content: "deb [signed-by={{ cloudflared_gpg_key.dest }}] https://pkg.cloudflare.com/cloudflared any main"
     dest: /etc/apt/sources.list.d/cloudflared.list
     owner: root
     group: root
