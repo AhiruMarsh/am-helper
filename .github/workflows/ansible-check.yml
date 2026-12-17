@@ -11,6 +11,7 @@ on:
       - "ansible/host_vars/.ci"
       - "ansible/roles/**"
       - "ansible/main.yml"
+      - ".devcontainer/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

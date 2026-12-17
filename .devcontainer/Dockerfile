@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04
+FROM mcr.microsoft.com/devcontainers/base:ubuntu26.04
 
 ENV LANG=C.UTF-8
 
@@ -10,7 +10,7 @@ RUN DEBIAN_FRONTEND=noninteractive \
   && rm -rf /var/lib/apt/lists/* \
   && find /lib/systemd/system/sysinit.target.wants/ -name "systemd-tmpfiles-setup.service" -delete \
   && echo "ReadKMsg=no" >> /etc/systemd/journald.conf \
-  && ln -s "$(which systemd)" /sbin/init
+  && ln -s /usr/lib/systemd/systemd /sbin/init
 # add metadata, must be done after the squashing
 # first tell systemd that it is in docker (it will check for the container env)
 # https://systemd.io/CONTAINER_INTERFACE/
