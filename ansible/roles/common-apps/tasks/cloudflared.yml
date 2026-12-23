@@ -40,7 +40,9 @@
     state: present
 
 - name: Cloudflared - Set systemd service
-  ansible.builtin.command: cloudflared service install {{ cloudflared_token }}
+  ansible.builtin.command:
+    cmd: cloudflared service install {{ cloudflared_token }}
+    creates: /etc/systemd/system/cloudflared.service
   register: cloudflared_service
   changed_when: cloudflared_service.rc == 0
   failed_when: cloudflared_service.rc not in [0,1]
