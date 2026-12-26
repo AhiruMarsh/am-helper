@@ -40,6 +40,9 @@
     state: present
 
 - name: Cloudflared - Set systemd service
+  # トークンを journal に残さない
+  no_log: true
+  diff: false
   ansible.builtin.command:
     cmd: cloudflared service install {{ cloudflared_token }}
     creates: /etc/systemd/system/cloudflared.service

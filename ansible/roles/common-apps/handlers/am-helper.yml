@@ -1,5 +1,8 @@
 ---
 - name: Am-helper - Copy config
+  # host_vars の中身を journal に残さない
+  no_log: true
+  diff: false
   ansible.builtin.copy:
     src: "{{ playbook_dir }}/host_vars/localhost"
     dest: "/opt/a-marsh/am-helper/ansible/host_vars/localhost"

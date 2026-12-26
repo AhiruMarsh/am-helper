@@ -29,6 +29,12 @@
   when: item.state == "directory"
 
 - name: O11y - Create config
+  # 秘密情報を journal に残さないため、下の正規表現に一致するファイル以外は出力と差分を隠す
+  vars:
+    o11y_public_config_regex: >-
+      ^(observability\.service$|prometheus/(rules|scrape_configs)/)
+  no_log: "{{ item.path is not match(o11y_public_config_regex) }}"
+  diff: "{{ item.path is match(o11y_public_config_regex) }}"
   ansible.builtin.template:
     src: "{{ item.src }}"
     dest: "/opt/a-marsh/observability/{{ item.path | regex_replace('\\.j2$', '') }}"
