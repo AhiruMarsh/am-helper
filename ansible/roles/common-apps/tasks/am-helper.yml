@@ -23,6 +23,20 @@
   become_user: "root"
   notify: "Am-helper - Copy config"
 
+- name: Am-helper - Check host_vars
+  ansible.builtin.stat:
+    path: "/opt/a-marsh/am-helper/ansible/host_vars/localhost"
+  register: am_helper_host_vars
+
+- name: Am-helper - Restrict host_vars permissions
+  ansible.builtin.file:
+    path: "/opt/a-marsh/am-helper/ansible/host_vars/localhost"
+    state: file
+    owner: "root"
+    group: "root"
+    mode: "0600"
+  when: am_helper_host_vars.stat.exists
+
 - name: Am-helper - Set systemd service
   ansible.builtin.copy:
     src: "/opt/a-marsh/am-helper/systemd/{{ item }}"

@@ -21,7 +21,7 @@
     dest: "/opt/a-marsh/kuma/compose.yaml"
     owner: "am-helper"
     group: "am-helper"
-    mode: "0644"
+    mode: "0600"
     validate: "docker compose -f %s config --quiet"
   register: set_docker_config
 

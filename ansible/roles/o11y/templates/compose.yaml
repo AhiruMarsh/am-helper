@@ -24,7 +24,8 @@ services:
     image: cloudflare/cloudflared:2026.12.2
     environment:
       TZ: "Asia/Tokyo"
-    command: tunnel run --token "{{ o11y_cloudflared_token }}"
+      TUNNEL_TOKEN: "{{ o11y_cloudflared_token }}"
+    command: tunnel run
     restart: always
     depends_on:
       - prometheus

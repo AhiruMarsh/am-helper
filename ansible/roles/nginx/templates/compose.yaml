@@ -27,7 +27,8 @@ services:
     image: cloudflare/cloudflared:2026.12.2
     environment:
       TZ: "Asia/Tokyo"
-    command: tunnel run --token "{{ rpx_cloudflared_token }}"
+      TUNNEL_TOKEN: "{{ rpx_cloudflared_token }}"
+    command: tunnel run
     network_mode: host
     restart: always
     depends_on:

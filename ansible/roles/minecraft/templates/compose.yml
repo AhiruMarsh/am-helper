@@ -57,7 +57,8 @@ services:
     image: cloudflare/cloudflared:2026.12.2
     environment:
       TZ: "Asia/Tokyo"
-    command: tunnel run --token {{ mc_cloudflared_token }}
+      TUNNEL_TOKEN: "{{ mc_cloudflared_token }}"
+    command: tunnel run
     depends_on:
       - app
     restart: always
