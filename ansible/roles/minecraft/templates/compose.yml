@@ -8,6 +8,7 @@ services:
       # REQ
       VERSION: "{{ mc_version }}"
       # GENERAL
+      TZ: "Asia/Tokyo"
       TYPE: "{{ mc_type }}"
       BUILD_FROM_SOURCE: "TRUE"
       ONLINE_MODE: "TRUE"
@@ -30,7 +31,6 @@ services:
     volumes:
       - ./data/app:/data
       - ./etc/app:/config:ro
-      - /etc/timezone:/etc/timezone:ro
     tty: TRUE
     stdin_open: TRUE
     restart: always
@@ -55,9 +55,11 @@ services:
 
   cloudflared:
     image: cloudflare/cloudflared:2026.12.2
-    volumes:
-      - /etc/timezone:/etc/timezone:ro
-    command: tunnel run --token {{ mc_cloudflared_token }}
+    environment:
+      TZ: "Asia/Tokyo"
+      TUNNEL_TOKEN: "{{ mc_cloudflared_token }}"
+      NO_AUTOUPDATE: "true"
+    command: tunnel run
     depends_on:
       - app
     restart: always

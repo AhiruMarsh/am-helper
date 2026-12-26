@@ -10,6 +10,9 @@ users:
     password: hashed string
     groups: string
 
+# OS: apt (unattended-upgrades)
+system_apt_reboot_time: string # HH:MM (default: "06:00")
+
 # platform: oci
 platform_oci_iptables_tcp_port_list: list<int>
 platform_oci_iptables_udp_port_list: list<int>

@@ -16,12 +16,15 @@
     mode: "0755"
 
 - name: Palworld - Create config
+  # パスワード / Webhook URL を journal に残さない
+  no_log: true
+  diff: false
   ansible.builtin.template:
     src: "compose.yml"
     dest: "/opt/a-marsh/palworld/compose.yml"
     owner: "am-helper"
     group: "am-helper"
-    mode: "0644"
+    mode: "0600"
     validate: "docker compose -f %s config --quiet"
   register: palworld_set_game_config
 

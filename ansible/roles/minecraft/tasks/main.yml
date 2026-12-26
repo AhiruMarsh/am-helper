@@ -34,12 +34,18 @@
   when: item.state == "directory"
 
 - name: Minecraft - Create config
+  # 秘密情報を journal に残さないため、下の正規表現に一致するファイル以外は出力と差分を隠す
+  vars:
+    minecraft_public_config_regex: >-
+      ^(minecraft\.service$|etc/db/|etc/app/plugins/(LunaChat|PrometheusExporter)/|etc/app/plugins/DiscordSRV/(alerts|linking|synchronization|voice)\.yml$|etc/app/plugins/DiscordSRV/messages\.yml\.j2$|etc/app/plugins/dynmap/worlds\.txt$)
+  no_log: "{{ item.path is not match(minecraft_public_config_regex) }}"
+  diff: "{{ item.path is match(minecraft_public_config_regex) }}"
   ansible.builtin.template:
     src: "{{ item.src }}"
     dest: "/opt/a-marsh/minecraft/{{ item.path | regex_replace('\\.j2$', '') }}"
     owner: "am-helper"
     group: "am-helper"
-    mode: "0644"
+    mode: "{{ '0600' if item.path == 'compose.yml' else '0644' }}"
     validate: "{{ 'docker compose -f %s config --quiet' if item.path in ['compose.yml', 'compose.yaml'] else omit }}"
   register: minecraft_set_game_config
   with_community.general.filetree: "templates/"
