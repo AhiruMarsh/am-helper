@@ -1,0 +1,4 @@
+---
+# apt: unattended-upgrades
+# time of the automatic reboot (HH:MM) when an update requires it
+system_apt_reboot_time: "06:00"

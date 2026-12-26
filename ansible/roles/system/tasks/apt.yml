@@ -17,3 +17,46 @@
   become: true
   when: ansible_facts['distribution'] == "Ubuntu"
   notify: "Apt - Reload service unattended-upgrades"
+
+# Finish the automatic update before the automatic reboot time
+- name: Apt - Create timer drop-in directories
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ item }}.d"
+    state: directory
+    owner: "root"
+    group: "root"
+    mode: "0755"
+  become: true
+  loop:
+    - apt-daily.timer
+    - apt-daily-upgrade.timer
+  when: ansible_facts['distribution'] == "Ubuntu"
+
+- name: Apt - Set timer schedules
+  ansible.builtin.template:
+    src: "systemd/{{ item }}.conf"
+    dest: "/etc/systemd/system/{{ item }}.d/am-helper.conf"
+    owner: "root"
+    group: "root"
+    mode: "0644"
+  become: true
+  loop:
+    - apt-daily.timer
+    - apt-daily-upgrade.timer
+  register: system_apt_set_timer_config
+  when: ansible_facts['distribution'] == "Ubuntu"
+
+- name: Apt - Restart timers if changed
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    daemon-reload: true
+    state: restarted
+    enabled: true
+  become: true
+  loop:
+    - apt-daily.timer
+    - apt-daily-upgrade.timer
+  when:
+    - ansible_facts['distribution'] == "Ubuntu"
+    - ansible_facts['virtualization_type'] | default('') not in ['docker', 'lxc', 'podman', 'container']
+    - system_apt_set_timer_config.changed
