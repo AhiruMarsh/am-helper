@@ -1,22 +1,23 @@
 services:
   app:
     image: nginx:1.31.11
+    environment:
+      TZ: "Asia/Tokyo"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
       - ./nginx/stream.d:/etc/nginx/stream.d:ro
       - ./data/log:/var/log/nginx
-      - /etc/timezone:/etc/timezone:ro
     network_mode: host
     pid: host
     restart: always
 
   exporter:
     image: nginx/nginx-prometheus-exporter:1.5.4
+    environment:
+      TZ: "Asia/Tokyo"
     command:
       - --nginx.scrape-uri=http://localhost:8080/stub_status
-    volumes:
-      - /etc/timezone:/etc/timezone:ro
     network_mode: host
     restart: always
     depends_on:
@@ -24,8 +25,8 @@ services:
 
   cloudflared:
     image: cloudflare/cloudflared:2026.12.2
-    volumes:
-      - /etc/timezone:/etc/timezone:ro
+    environment:
+      TZ: "Asia/Tokyo"
     command: tunnel run --token "{{ rpx_cloudflared_token }}"
     network_mode: host
     restart: always
