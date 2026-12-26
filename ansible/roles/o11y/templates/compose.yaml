@@ -25,6 +25,7 @@ services:
     environment:
       TZ: "Asia/Tokyo"
       TUNNEL_TOKEN: "{{ o11y_cloudflared_token }}"
+      NO_AUTOUPDATE: "true"
     command: tunnel run
     restart: always
     depends_on:
