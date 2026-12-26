@@ -19,6 +19,9 @@
     shell: "/bin/bash"
 
 - name: Users - Create optional user
+  # item に含まれるパスワードハッシュを journal に残さない
+  no_log: true
+  diff: false
   ansible.builtin.user:
     name: "{{ item.name }}"
     comment: "{{ item.name }}"

@@ -13,6 +13,9 @@
     mode: "0755"
 
 - name: Kuma - Create docker compose config
+  # トークンを journal に残さない
+  no_log: true
+  diff: false
   ansible.builtin.template:
     src: "compose.yaml"
     dest: "/opt/a-marsh/kuma/compose.yaml"

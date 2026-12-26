@@ -19,6 +19,12 @@
   when: item.state == "directory"
 
 - name: Nginx - Create config
+  # 秘密情報を journal に残さないため、下の正規表現に一致するファイル以外は出力と差分を隠す
+  vars:
+    nginx_public_config_regex: >-
+      ^(nginx\.service$|nginx/nginx\.conf$|nginx/stream\.d/|nginx/conf\.d/stub_status\.conf$)
+  no_log: "{{ item.path is not match(nginx_public_config_regex) }}"
+  diff: "{{ item.path is match(nginx_public_config_regex) }}"
   ansible.builtin.template:
     src: "{{ item.src }}"
     dest: "/opt/a-marsh/nginx/{{ item.path | regex_replace('\\.j2$', '') }}"

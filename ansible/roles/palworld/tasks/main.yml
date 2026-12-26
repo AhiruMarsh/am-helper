@@ -16,6 +16,9 @@
     mode: "0755"
 
 - name: Palworld - Create config
+  # パスワード / Webhook URL を journal に残さない
+  no_log: true
+  diff: false
   ansible.builtin.template:
     src: "compose.yml"
     dest: "/opt/a-marsh/palworld/compose.yml"
