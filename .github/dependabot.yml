@@ -13,37 +13,19 @@ updates:
       interval: weekly
 
   - package-ecosystem: docker-compose
-    directory: /ansible/roles/minecraft/templates
+    directories:
+      - /ansible/roles/minecraft/templates
+      - /ansible/roles/palworld/templates
+      - /ansible/roles/uptime-kuma/templates
+      - /ansible/roles/common-apps/templates/prom-node-exporter
+      - /ansible/roles/nginx/templates
+      - /ansible/roles/o11y/templates
     target-branch: develop
     schedule:
       interval: weekly
-
-  - package-ecosystem: docker-compose
-    directory: /ansible/roles/palworld/templates
-    target-branch: develop
-    schedule:
-      interval: weekly
-
-  - package-ecosystem: docker-compose
-    directory: /ansible/roles/uptime-kuma/templates
-    target-branch: develop
-    schedule:
-      interval: weekly
-
-  - package-ecosystem: docker-compose
-    directory: /ansible/roles/common-apps/templates/prom-node-exporter
-    target-branch: develop
-    schedule:
-      interval: weekly
-
-  - package-ecosystem: docker-compose
-    directory: /ansible/roles/nginx/templates
-    target-branch: develop
-    schedule:
-      interval: weekly
-
-  - package-ecosystem: docker-compose
-    directory: /ansible/roles/o11y/templates
-    target-branch: develop
-    schedule:
-      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      cloudflared:
+        group-by: dependency-name
+        patterns:
+          - "cloudflare/cloudflared"
